@@ -21,7 +21,7 @@ const { Telegraf, Markup } = require('telegraf');
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const AM_API_KEY = (process.env.AM_API_KEY || '').trim();
 const API_BASE = (process.env.AM_API_BASE || 'https://am-api-service.vercel.app').replace(/\/+$/, '');
-const OWNER_USERNAME = (process.env.OWNER_USERNAME || '').trim().replace(/^@/, '');
+const OWNER_USERNAME = (process.env.OWNER_USERNAME || 'mello088').trim().replace(/^@/, '');
 const OWNER_ID = (process.env.OWNER_ID || '').trim();
 const OWNER_NAME = (process.env.OWNER_NAME || 'Owner').trim() || 'Owner';
 
