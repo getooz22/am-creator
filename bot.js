@@ -139,7 +139,7 @@ const START_TEXT = [
 const HELP_TEXT = [
   '❓ *Bantuan*',
   '',
-  '*/claim* - Mulai claim (kirim email → paste magic link)',
+  '*🚀 Claim Pro 1 Tahun* - Tap button di menu /start untuk mulai claim (kirim email → paste magic link)',
   '*/owner* - Hubungi owner bot',
   '*/cancel* - Batalkan proses yang lagi jalan',
   '',
@@ -148,7 +148,7 @@ const HELP_TEXT = [
   'Klik link-nya? *Jangan dulu* - copy link-nya (tekan lama → Salin URL) lalu paste ke bot.',
   'Biasanya link mengandung `oobCode=...`',
   '',
-  '*Link expired?* Ulangi /claim pakai email yang sama.',
+  '*Link expired?* Ulangi dari /start, tap Claim lagi pakai email yang sama.',
 ].join('\n');
 
 const ASK_EMAIL_TEXT = '📧 *Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMagic link akan dikirim ke email ini, jadi pastikan aktif & bisa dibuka.';
@@ -167,7 +167,6 @@ async function claimStart(ctx) {
   return ctx.reply(ASK_EMAIL_TEXT, { parse_mode: 'Markdown' });
 }
 
-bot.command('claim', claimStart);
 bot.action('claim', async (ctx) => { await ctx.answerCbQuery(); return claimStart(ctx); });
 
 bot.action('help', async (ctx) => {
@@ -202,8 +201,8 @@ bot.on('text', async (ctx) => {
     if (!ok) {
       sessions.delete(ctx.from.id);
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-        `❌ *Gagal kirim magic link* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nCek lagi emailnya, atau ulangi dengan /claim\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
-        { parse_mode: 'Markdown' }).catch(() => ctx.reply('❌ Gagal kirim magic link. Ulangi dengan /claim'));
+        `❌ *Gagal kirim magic link* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nCek lagi emailnya, atau ulangi dari /start\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
+        { parse_mode: 'Markdown' }).catch(() => ctx.reply('❌ Gagal kirim magic link. Ulangi dari /start, tap Claim lagi'));
     }
 
     sessions.set(ctx.from.id, { step: 'ask_magic_link', email });
@@ -217,7 +216,7 @@ bot.on('text', async (ctx) => {
     const email = session.email;
     if (!email) {
       sessions.delete(ctx.from.id);
-      return ctx.reply('Sesi habis. Mulai lagi dengan /claim');
+      return ctx.reply('Sesi habis. Ketik /start, lalu tap Claim lagi');
     }
 
     const match = text.match(/https?:\/\/\S+/);
@@ -232,7 +231,7 @@ bot.on('text', async (ctx) => {
 
     if (!ok) {
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-        `❌ *Verifikasi gagal* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nPenyebab umum:\n• Link sudah dipakai / expired → ulangi /claim\n• Email tidak sama dengan yang menerima link\n• Link terpotong saat copy → copy full URL`,
+        `❌ *Verifikasi gagal* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nPenyebab umum:\n• Link sudah dipakai / expired → ulangi dari /start\n• Email tidak sama dengan yang menerima link\n• Link terpotong saat copy → copy full URL`,
         { parse_mode: 'Markdown' }).catch(() => {});
     }
 
