@@ -1,1 +1,0 @@
-{"dependencies":{"dotenv":"^16.4.5","telegraf":"^4.16.3"},"description":"Bot Telegram Claim Alight Motion Pro 1 Tahun - kirim email, paste magic link, Pro aktif via REST API","engines":{"node":">=18"},"main":"bot.js","name":"bot-alightmotion-telegram","scripts":{"start":"node bot.js"},"version":"1.0.0"}
