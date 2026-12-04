@@ -31,10 +31,10 @@ Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan 
 
 ## Statistik bot
 
-Di bawah bagian Information Bot pada pesan /start, bot menampilkan statistik:
+Pada pesan /start, tepat di bawah tulisan Information Bot, bot menampilkan statistik:
 
 ```
-Statistik bot:
+Information Bot:
 Total user: 0
 Developer: @mello088
 ```
