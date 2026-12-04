@@ -139,7 +139,7 @@ function backMenu() {
 const START_TEXT = [
   '*Bot claim Alight Motion Pro 1 tahun*',
   '',
-  'Alurnya gampang:',
+  'Information Bot:',
   '1. Kirim email kamu',
   '2. Magic link dikirim ke email itu',
   '3. Buka email, salin magic link, lalu tempel ke bot',
