@@ -12,7 +12,7 @@
  * Butuh di .env:
  *   BOT_TOKEN  - dari @BotFather
  *   AM_API_KEY - am_live_... klaim gratis di web API di atas
- *   OWNER_USERNAME / OWNER_ID - untuk button Owner
+ *   OWNER_USERNAME - untuk button Owner (default: mello088)
  */
 
 require('dotenv').config();
@@ -22,8 +22,6 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const AM_API_KEY = (process.env.AM_API_KEY || '').trim();
 const API_BASE = (process.env.AM_API_BASE || 'https://am-api-service.vercel.app').replace(/\/+$/, '');
 const OWNER_USERNAME = (process.env.OWNER_USERNAME || 'mello088').trim().replace(/^@/, '');
-const OWNER_ID = (process.env.OWNER_ID || '').trim();
-const OWNER_NAME = (process.env.OWNER_NAME || 'Owner').trim() || 'Owner';
 
 if (!BOT_TOKEN) {
   console.error('❌ BOT_TOKEN belum diisi di .env - ambil dari @BotFather');
@@ -114,9 +112,7 @@ function formatResult(data, email) {
 // ---------- Keyboards ----------
 
 function ownerButton() {
-  if (OWNER_USERNAME) return Markup.button.url('👑 Owner', `https://t.me/${OWNER_USERNAME}`);
-  if (OWNER_ID) return Markup.button.url('👑 Owner', `tg://user?id=${OWNER_ID}`);
-  return Markup.button.callback('👑 Owner', 'owner');
+  return Markup.button.url('👑 Owner', `https://t.me/${OWNER_USERNAME}`);
 }
 
 function mainMenu() {
@@ -162,15 +158,9 @@ const ASK_EMAIL_TEXT = '📧 *Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\
 bot.start((ctx) => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() }));
 bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown' }));
 
-bot.command('owner', (ctx) => {
-  if (OWNER_USERNAME) {
-    return ctx.reply(`👑 Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]));
-  }
-  return ctx.reply(
-    `👑 *${OWNER_NAME}*\n\nOwner belum mengatur username Telegram di bot ini.\nIsi \`OWNER_USERNAME=username_kamu\` (tanpa @) di file \`.env\`, lalu restart bot.`,
-    { parse_mode: 'Markdown' }
-  );
-});
+bot.command('owner', (ctx) =>
+  ctx.reply(`👑 Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
+);
 
 async function claimStart(ctx) {
   sessions.set(ctx.from.id, { step: 'ask_email' });
@@ -183,14 +173,6 @@ bot.action('claim', async (ctx) => { await ctx.answerCbQuery(); return claimStar
 bot.action('help', async (ctx) => {
   await ctx.answerCbQuery();
   return ctx.reply(HELP_TEXT, { parse_mode: 'Markdown' });
-});
-
-bot.action('owner', async (ctx) => {
-  await ctx.answerCbQuery();
-  return ctx.reply(
-    `👑 *${OWNER_NAME}*\n\nOwner belum mengatur username Telegram di bot ini.\nIsi \`OWNER_USERNAME=username_kamu\` (tanpa @) di file \`.env\`, lalu restart bot.`,
-    { parse_mode: 'Markdown' }
-  );
 });
 
 bot.command('cancel', (ctx) => {
