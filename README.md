@@ -33,7 +33,7 @@ Begitu proses selesai, animasi berhenti dan pesan yang sama langsung berubah men
 
 ## Notif channel
 
-Setiap akun yang berhasil dibuat juga dilaporkan ke channel Telegram, agar owner bisa memantau akun yang sudah jadi. Isi notifnya adalah email akun, paket Alight Motion Pro, status Premium aktif, durasi 1 tahun, user Telegram yang membuat, dan waktu pembuatan.
+Setiap akun yang berhasil dibuat juga dilaporkan ke channel Telegram, agar owner bisa memantau akun yang sudah jadi. Isi notifnya adalah email akun, paket Alight Motion Pro, status Premium aktif, durasi 1 tahun, user Telegram yang membuat, dan waktu pembuatan. Email di notif channel ditampilkan dalam keadaan tersensor, hanya 2 huruf pertama yang terlihat, contohnya `na***@gmail.com`. Email lengkap tetap tampil di pesan hasil claim yang diterima user yang membuat akun.
 
 Cara mengaturnya:
 

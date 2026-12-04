@@ -153,6 +153,17 @@ function formatResult(data, email) {
 // (contoh: @namachannel). Bot harus menjadi admin di channel tersebut.
 // Apabila NOTIF_CHANNEL_ID kosong, notif tidak dikirim.
 
+// Sensor email untuk notif channel: hanya 2 huruf pertama yang ditampilkan,
+// sisanya diganti bintang. Contoh: namakamu@gmail.com menjadi na***@gmail.com
+function maskEmail(email) {
+  const at = email.indexOf('@');
+  if (at <= 0) return email;
+  const local = email.slice(0, at);
+  const domain = email.slice(at);
+  const visible = local.slice(0, Math.min(2, local.length));
+  return `${visible}***${domain}`;
+}
+
 function formatNotif(ctx, data, email) {
   const waktu = new Date().toLocaleString('id-ID', {
     timeZone: 'Asia/Makassar',
@@ -165,7 +176,7 @@ function formatNotif(ctx, data, email) {
   const lines = [
     '<blockquote><b>Akun berhasil dibuat</b></blockquote>',
     '',
-    `Email: <code>${escapeHtml(email)}</code>`,
+    `Email: <code>${escapeHtml(maskEmail(email))}</code>`,
     'Paket: Alight Motion Pro',
     'Status: <b>Premium aktif</b>',
     'Durasi: <b>1 tahun (365 hari)</b>',
