@@ -170,7 +170,8 @@ function startText() {
   return [
     '*Bot Creator Alight Motion 1 Tahun*',
     '',
-    'Information',
+    // Blockquote memberi garis warna di sisi kiri tulisan Information, seperti contoh.
+    '> *Information*',
     `Total user: ${users.size}`,
     `Developer: @${OWNER_USERNAME}`,
     '',

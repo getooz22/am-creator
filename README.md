@@ -31,10 +31,10 @@ Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan 
 
 ## Statistik bot
 
-Pada pesan /start, tepat di bawah tulisan Information, bot menampilkan statistik:
+Pada pesan /start, tepat di bawah tulisan Information, bot menampilkan statistik. Tulisan Information dibuat sebagai blockquote, sehingga Telegram memberinya garis warna di sisi kiri:
 
 ```
-Information
+> Information
 Total user: 0
 Developer: @mello088
 ```
