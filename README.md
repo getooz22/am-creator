@@ -10,7 +10,7 @@ Library: Telegraf dan native fetch (Node 18 ke atas, tanpa axios).
 
 ```
 /start
-  - Claim Pro 1 tahun
+  - Create
       1. Bot meminta email
       2. Bot: POST /api/send-link  {"email": "..."}
       3. User mengecek email dari Alight Creative, lalu menyalin magic link
@@ -18,7 +18,7 @@ Library: Telegraf dan native fetch (Node 18 ke atas, tanpa axios).
       5. Bot: POST /api/verify-link {"email": "...", "magicLink": "..."}
       6. Bot menampilkan: Premium aktif, 1 tahun
 
-Menu lain: Owner (tombol) dan Bantuan (tombol).
+Menu lain: Owner (tombol) dan Panduan (tombol).
 Tidak ada menu /auto dan /status.
 ```
 
@@ -27,13 +27,13 @@ Tidak ada menu /auto dan /status.
 Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.
 Tombol Batalkan muncul pada saat bot meminta email dan pada saat bot menunggu magic link ditempel. Apabila tombol tersebut ditekan, sesi proses yang sedang berjalan langsung dibatalkan dan user dapat mulai lagi dari /start.
 
-Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan Back, dan apabila ditekan user kembali ke menu awal.
+Di dalam pesan Panduan tidak ada tombol Batalkan. Tombol di Panduan bertuliskan Back, dan apabila ditekan user kembali ke menu awal.
 
 ## Statistik bot
 
 Pada pesan /start, bot menampilkan statistik tepat di bawah tulisan Information. Hanya judul Bot Creator Alight Motion 1 Tahun yang dibuat dengan tag blockquote HTML, sehingga Telegram menampilkannya sebagai label dengan garis warna di sisi kiri. Tulisan Information tampil sebagai teks biasa tanpa warna.
 
-Semua judul pesan lain juga memakai label berwarna yang sama, yaitu Bantuan, Magic link ada di mana, Kirim email kamu, Magic link terkirim, Gagal kirim magic link, Verifikasi gagal, dan Claim berhasil:
+Semua judul pesan lain juga memakai label berwarna yang sama, yaitu Panduan, Magic link ada di mana, Kirim email kamu, Magic link terkirim, Gagal kirim magic link, Verifikasi gagal, dan Claim berhasil:
 
 ```
 Bot Creator Alight Motion 1 Tahun (label berwarna)
@@ -47,7 +47,7 @@ Total user adalah jumlah user unik yang pernah berinteraksi dengan bot, dihitung
 
 ## Tombol berubah di tempat
 
-Semua tombol mengubah pesan yang sama di tempat melalui `editMessageText`, tidak membuat pesan baru di bawahnya. Contohnya, tombol Claim mengubah pesan menu awal menjadi permintaan email, tombol Bantuan mengubah pesan yang sama menjadi isi bantuan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
+Semua tombol mengubah pesan yang sama di tempat melalui `editMessageText`, tidak membuat pesan baru di bawahnya. Contohnya, tombol Create mengubah pesan menu awal menjadi permintaan email, tombol Panduan mengubah pesan yang sama menjadi isi panduan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
 
 ## Menu di kiri bawah
 

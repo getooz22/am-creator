@@ -152,8 +152,8 @@ function ownerButton() {
 
 function mainMenu() {
   return Markup.inlineKeyboard([
-    [Markup.button.callback('Claim Pro 1 Tahun', 'claim')],
-    [ownerButton(), Markup.button.callback('Bantuan', 'help')],
+    [Markup.button.callback('Create', 'claim')],
+    [ownerButton(), Markup.button.callback('Panduan', 'help')],
   ]);
 }
 
@@ -188,9 +188,9 @@ function startText() {
 // Semua judul pesan memakai tag blockquote HTML agar tampil sebagai label berwarna.
 // Pemanggil teks-teks ini wajib memakai parse_mode HTML.
 const HELP_TEXT = [
-  '<blockquote><b>Bantuan</b></blockquote>',
+  '<blockquote><b>Panduan</b></blockquote>',
   '',
-  '<b>Claim Pro 1 tahun</b> - Tekan tombol di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
+  '<b>Create</b> - Tekan tombol Create di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
   '<b>/owner</b> - Hubungi owner bot',
   '<b>Back</b> - Tekan tombol Back di bawah untuk kembali ke menu awal',
   '',
@@ -199,7 +199,7 @@ const HELP_TEXT = [
   'Jangan klik link tersebut dulu. Salin linknya (tekan lama, lalu pilih salin URL), kemudian tempel ke bot.',
   'Biasanya link mengandung <code>oobCode=...</code>',
   '',
-  '<b>Link kedaluwarsa?</b> Ulangi dari /start, lalu tekan tombol Claim lagi memakai email yang sama.',
+  '<b>Link kedaluwarsa?</b> Ulangi dari /start, lalu tekan tombol Create lagi memakai email yang sama.',
 ].join('\n');
 
 const ASK_EMAIL_TEXT = '<blockquote><b>Kirim email kamu</b></blockquote>\n\nContoh: <code>namakamu@gmail.com</code>\n\nMagic link akan dikirim ke email ini, jadi pastikan aktif dan bisa dibuka.';
@@ -253,7 +253,7 @@ bot.on('text', async (ctx) => {
   const text = ctx.message.text.trim();
 
   if (!session) {
-    return ctx.reply('Ketik /start untuk mulai, lalu tekan tombol Claim Pro 1 tahun.');
+    return ctx.reply('Ketik /start untuk mulai, lalu tekan tombol Create.');
   }
 
   // Step 1: terima email -> kirim magic link
@@ -270,7 +270,7 @@ bot.on('text', async (ctx) => {
       sessions.delete(ctx.from.id);
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
         `<blockquote><b>Gagal kirim magic link</b></blockquote>\nKode: HTTP ${status}\n\n${escapeHtml(apiErrorMsg(data))}\n\nCek lagi emailnya, atau ulangi dari /start\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
-        { parse_mode: 'HTML' }).catch(() => ctx.reply('Gagal kirim magic link. Ulangi dari /start, lalu tekan tombol Claim lagi'));
+        { parse_mode: 'HTML' }).catch(() => ctx.reply('Gagal kirim magic link. Ulangi dari /start, lalu tekan tombol Create lagi'));
     }
 
     sessions.set(ctx.from.id, { step: 'ask_magic_link', email });
@@ -284,7 +284,7 @@ bot.on('text', async (ctx) => {
     const email = session.email;
     if (!email) {
       sessions.delete(ctx.from.id);
-      return ctx.reply('Sesi habis. Ketik /start, lalu tekan tombol Claim lagi');
+      return ctx.reply('Sesi habis. Ketik /start, lalu tekan tombol Create lagi');
     }
 
     const match = text.match(/https?:\/\/\S+/);
