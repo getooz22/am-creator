@@ -24,14 +24,13 @@ Tidak ada menu /auto dan /status.
 
 ## Menu di kiri bawah
 
-Bot mendaftarkan daftar perintah ke Telegram melalui `setMyCommands`, sehingga tombol biru bertuliskan Menu muncul di kiri bawah kolom chat. Isi menu tersebut:
+Bot mendaftarkan daftar perintah ke Telegram melalui `setMyCommands`, sehingga tombol biru bertuliskan Menu muncul di kiri bawah kolom chat. Isi menu tersebut hanya satu perintah:
 
 | Perintah | Keterangan |
 |---|---|
 | `/start` | Mulai bot dan tampilkan menu utama |
-| `/owner` | Hubungi owner bot |
-| `/help` | Tampilkan bantuan |
-| `/cancel` | Batalkan proses yang sedang berjalan |
+
+Perintah lain seperti `/owner`, `/help`, dan `/cancel` tetap dapat diketik manual, tetapi tidak ditampilkan di menu ini.
 
 Menu ini tampil untuk semua user setelah bot dijalankan. Apabila menu belum muncul, tutup lalu buka kembali chat bot, atau mulai ulang bot agar daftar perintah terdaftar ulang.
 

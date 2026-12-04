@@ -249,9 +249,6 @@ bot.catch((err, ctx) => {
 // Tombol ini hanya muncul setelah daftar perintah ini didaftarkan ke Telegram.
 bot.telegram.setMyCommands([
   { command: 'start', description: 'Mulai bot dan tampilkan menu utama' },
-  { command: 'owner', description: 'Hubungi owner bot' },
-  { command: 'help', description: 'Tampilkan bantuan' },
-  { command: 'cancel', description: 'Batalkan proses yang sedang berjalan' },
 ]).catch((err) => console.error('Gagal mendaftarkan menu perintah:', err));
 
 bot.launch();
