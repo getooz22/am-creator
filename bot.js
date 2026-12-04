@@ -170,8 +170,7 @@ function backMenu() {
 // di Telegram, bukan sebagai teks biasa. Pemanggilnya wajib memakai parse_mode HTML.
 function startText() {
   return [
-    '<b>Bot Creator Alight Motion 1 Tahun</b>',
-    '',
+    '<blockquote><b>Bot Creator Alight Motion 1 Tahun</b></blockquote>',
     '<blockquote><b>Information</b></blockquote>',
     `Total user: ${users.size}`,
     `Developer: @${OWNER_USERNAME}`,
