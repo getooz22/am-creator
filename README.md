@@ -1,4 +1,4 @@
-# Alightmotion Creator (Node.js)
+# Bot Creator Alight Motion 1 Tahun (Node.js)
 
 Bot Telegram claim Alight Motion Pro 1 tahun menggunakan Node.js:
 user mengirim email, magic link masuk ke email, user menempel magic link ke bot, lalu Pro 1 tahun aktif.
@@ -31,10 +31,10 @@ Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan 
 
 ## Statistik bot
 
-Pada pesan /start, tepat di bawah tulisan Information Bot, bot menampilkan statistik:
+Pada pesan /start, tepat di bawah tulisan Information, bot menampilkan statistik:
 
 ```
-Information Bot:
+Information
 Total user: 0
 Developer: @mello088
 ```
