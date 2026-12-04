@@ -122,6 +122,12 @@ function mainMenu() {
   ]);
 }
 
+function cancelMenu() {
+  return Markup.inlineKeyboard([
+    [Markup.button.callback('Batalkan', 'cancel')],
+  ]);
+}
+
 // ---------- Texts ----------
 
 const START_TEXT = [
@@ -141,7 +147,7 @@ const HELP_TEXT = [
   '',
   '*Claim Pro 1 tahun* - Tekan tombol di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
   '*/owner* - Hubungi owner bot',
-  '*/cancel* - Batalkan proses yang lagi jalan',
+  '*Batalkan* - Tekan tombol Batalkan di bawah untuk membatalkan proses yang sedang berjalan',
   '',
   '*Magic link ada di mana?*',
   'Cek inbox atau folder spam email kamu, dari *Alight Creative*.',
@@ -156,7 +162,7 @@ const ASK_EMAIL_TEXT = '*Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMa
 // ---------- Handlers ----------
 
 bot.start((ctx) => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() }));
-bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown' }));
+bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...cancelMenu() }));
 
 bot.command('owner', (ctx) =>
   ctx.reply(`Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
@@ -164,19 +170,23 @@ bot.command('owner', (ctx) =>
 
 async function claimStart(ctx) {
   sessions.set(ctx.from.id, { step: 'ask_email' });
-  return ctx.reply(ASK_EMAIL_TEXT, { parse_mode: 'Markdown' });
+  return ctx.reply(ASK_EMAIL_TEXT, { parse_mode: 'Markdown', ...cancelMenu() });
 }
 
 bot.action('claim', async (ctx) => { await ctx.answerCbQuery(); return claimStart(ctx); });
 
 bot.action('help', async (ctx) => {
   await ctx.answerCbQuery();
-  return ctx.reply(HELP_TEXT, { parse_mode: 'Markdown' });
+  return ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...cancelMenu() });
 });
 
-bot.command('cancel', (ctx) => {
-  sessions.delete(ctx.from.id);
-  return ctx.reply('Proses dibatalkan. Ketik /start untuk mulai lagi.');
+bot.action('cancel', async (ctx) => {
+  await ctx.answerCbQuery();
+  const hadSession = sessions.delete(ctx.from.id);
+  if (!hadSession) {
+    return ctx.reply('Tidak ada proses yang sedang berjalan.');
+  }
+  return ctx.reply('Proses dibatalkan. Ketik /start untuk mulai lagi.', { ...mainMenu() });
 });
 
 // Flow utama: semua teks non-command masuk sini
@@ -192,7 +202,7 @@ bot.on('text', async (ctx) => {
   if (session.step === 'ask_email') {
     const email = text.toLowerCase();
     if (!EMAIL_RE.test(email)) {
-      return ctx.reply('Email tidak valid. Coba lagi ya.\nContoh: `namakamu@gmail.com`', { parse_mode: 'Markdown' });
+      return ctx.reply('Email tidak valid. Coba lagi ya.\nContoh: `namakamu@gmail.com`', { parse_mode: 'Markdown', ...cancelMenu() });
     }
 
     const msg = await ctx.reply(`Mengirim magic link ke \`${email}\`...`, { parse_mode: 'Markdown' });
@@ -207,8 +217,8 @@ bot.on('text', async (ctx) => {
 
     sessions.set(ctx.from.id, { step: 'ask_magic_link', email });
     return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-      `*Magic link terkirim*\n\nCek inbox (dan folder spam) di \`${email}\`\nDari: Alight Creative\n\n*Salin link di email itu, lalu tempel ke sini.*\nTekan lama link tersebut, pilih salin URL, lalu tempel di chat ini.\n\nKetik /cancel kalau mau batal.`,
-      { parse_mode: 'Markdown' });
+      `*Magic link terkirim*\n\nCek inbox (dan folder spam) di \`${email}\`\nDari: Alight Creative\n\n*Salin link di email itu, lalu tempel ke sini.*\nTekan lama link tersebut, pilih salin URL, lalu tempel di chat ini.\n\nTekan tombol Batalkan di bawah apabila ingin membatalkan.`,
+      { parse_mode: 'Markdown', ...cancelMenu() });
   }
 
   // Step 2: terima magic link -> verify
@@ -223,7 +233,7 @@ bot.on('text', async (ctx) => {
     const magicLink = match ? match[0] : text;
 
     if (!magicLink.includes('oobCode') && !/alight|firebase/i.test(magicLink)) {
-      return ctx.reply('Itu sepertinya bukan magic link Alight Motion.\nMagic link yang benar biasanya panjang dan ada `oobCode=...` di dalamnya.\n\nSalin ulang link dari email, lalu tempel lagi ke sini:');
+      return ctx.reply('Itu sepertinya bukan magic link Alight Motion.\nMagic link yang benar biasanya panjang dan ada `oobCode=...` di dalamnya.\n\nSalin ulang link dari email, lalu tempel lagi ke sini:', { ...cancelMenu() });
     }
 
     const msg = await ctx.reply('Memverifikasi magic link dan mengaktifkan Pro 1 tahun...');

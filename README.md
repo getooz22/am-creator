@@ -18,9 +18,14 @@ Library: Telegraf dan native fetch (Node 18 ke atas, tanpa axios).
       5. Bot: POST /api/verify-link {"email": "...", "magicLink": "..."}
       6. Bot menampilkan: Premium aktif, 1 tahun
 
-Menu lain: Owner (tombol), Bantuan, dan /cancel.
+Menu lain: Owner (tombol) dan Bantuan (tombol).
 Tidak ada menu /auto dan /status.
 ```
+
+## Tombol Batalkan
+
+Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.
+Tombol Batalkan muncul pada saat bot meminta email, pada saat bot menunggu magic link ditempel, dan di dalam pesan Bantuan. Apabila tombol tersebut ditekan, sesi proses yang sedang berjalan langsung dibatalkan dan user dapat mulai lagi dari /start.
 
 ## Menu di kiri bawah
 
@@ -30,7 +35,7 @@ Bot mendaftarkan daftar perintah ke Telegram melalui `setMyCommands`, sehingga t
 |---|---|
 | `/start` | Mulai bot dan tampilkan menu utama |
 
-Perintah lain seperti `/owner`, `/help`, dan `/cancel` tetap dapat diketik manual, tetapi tidak ditampilkan di menu ini.
+Perintah lain seperti `/owner` dan `/help` tetap dapat diketik manual, tetapi tidak ditampilkan di menu ini.
 
 Menu ini tampil untuk semua user setelah bot dijalankan. Apabila menu belum muncul, tutup lalu buka kembali chat bot, atau mulai ulang bot agar daftar perintah terdaftar ulang.
 
