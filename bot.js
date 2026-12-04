@@ -166,12 +166,13 @@ function backMenu() {
 
 // ---------- Texts ----------
 
+// Teks awal memakai format HTML agar tag blockquote tampil sebagai label berwarna
+// di Telegram, bukan sebagai teks biasa. Pemanggilnya wajib memakai parse_mode HTML.
 function startText() {
   return [
-    '*Bot Creator Alight Motion 1 Tahun*',
+    '<b>Bot Creator Alight Motion 1 Tahun</b>',
     '',
-    // Blockquote memberi garis warna di sisi kiri tulisan Information, seperti contoh.
-    '> *Information*',
+    '<blockquote><b>Information</b></blockquote>',
     `Total user: ${users.size}`,
     `Developer: @${OWNER_USERNAME}`,
     '',
@@ -198,7 +199,7 @@ const ASK_EMAIL_TEXT = '*Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMa
 
 // ---------- Handlers ----------
 
-bot.start((ctx) => ctx.reply(startText(), { parse_mode: 'Markdown', ...mainMenu() }));
+bot.start((ctx) => ctx.reply(startText(), { parse_mode: 'HTML', ...mainMenu() }));
 bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() }));
 
 bot.command('owner', (ctx) =>
@@ -230,13 +231,13 @@ bot.action('help', async (ctx) => {
 
 bot.action('back', async (ctx) => {
   await ctx.answerCbQuery();
-  return editInPlace(ctx, startText(), { parse_mode: 'Markdown', ...mainMenu() });
+  return editInPlace(ctx, startText(), { parse_mode: 'HTML', ...mainMenu() });
 });
 
 bot.action('cancel', async (ctx) => {
   const hadSession = sessions.delete(ctx.from.id);
   await ctx.answerCbQuery(hadSession ? 'Proses dibatalkan' : 'Tidak ada proses yang sedang berjalan');
-  return editInPlace(ctx, startText(), { parse_mode: 'Markdown', ...mainMenu() });
+  return editInPlace(ctx, startText(), { parse_mode: 'HTML', ...mainMenu() });
 });
 
 // Flow utama: semua teks non-command masuk sini
