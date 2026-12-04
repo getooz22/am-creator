@@ -245,6 +245,15 @@ bot.catch((err, ctx) => {
   console.error(`Error untuk ${ctx.updateType}:`, err);
 });
 
+// Menu perintah di kiri bawah (tombol biru bertuliskan Menu di Telegram)
+// Tombol ini hanya muncul setelah daftar perintah ini didaftarkan ke Telegram.
+bot.telegram.setMyCommands([
+  { command: 'start', description: 'Mulai bot dan tampilkan menu utama' },
+  { command: 'owner', description: 'Hubungi owner bot' },
+  { command: 'help', description: 'Tampilkan bantuan' },
+  { command: 'cancel', description: 'Batalkan proses yang sedang berjalan' },
+]).catch((err) => console.error('Gagal mendaftarkan menu perintah:', err));
+
 bot.launch();
 console.log('Bot claim Alight Motion (Node.js) berjalan.');
 
