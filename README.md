@@ -22,6 +22,15 @@ Menu lain: Owner (tombol) dan Panduan (tombol).
 Tidak ada menu /auto dan /status.
 ```
 
+## Animasi proses
+
+Pada saat bot sedang bekerja, pesan proses tampil sebagai animasi. Pesan yang sama diedit setiap 800 ms dengan bar yang terisi dari 0% sampai 100% secara berulang, sampai API selesai menjawab. Animasi ini tampil pada dua langkah:
+
+1. Pada saat bot mengirim magic link ke email.
+2. Pada saat bot membuat akun dan mengaktifkan Pro 1 tahun setelah magic link ditempel.
+
+Begitu proses selesai, animasi berhenti dan pesan yang sama langsung berubah menjadi hasil akhir, misalnya Magic link terkirim atau Claim berhasil.
+
 ## Tombol Batalkan
 
 Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.

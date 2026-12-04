@@ -248,6 +248,29 @@ bot.action('cancel', async (ctx) => {
 });
 
 // Flow utama: semua teks non-command masuk sini
+// ---------- Animasi proses ----------
+// Pesan proses diedit bergantian setiap 800 ms sehingga tampak seperti animasi
+// selama bot menunggu jawaban dari API. Animasi berhenti begitu proses selesai,
+// lalu pesan yang sama diubah menjadi hasil akhir.
+
+function animationFrames(label) {
+  const frames = [];
+  for (let filled = 0; filled <= 10; filled += 1) {
+    const bar = '#'.repeat(filled) + '-'.repeat(10 - filled);
+    frames.push(`${label}\n[${bar}] ${filled * 10}%\nSedang diproses, mohon tunggu...`);
+  }
+  return frames;
+}
+
+function animateMessage(ctx, messageId, frames) {
+  let i = 0;
+  const timer = setInterval(() => {
+    i += 1;
+    ctx.telegram.editMessageText(ctx.chat.id, messageId, undefined, frames[i % frames.length]).catch(() => {});
+  }, 800);
+  return () => clearInterval(timer);
+}
+
 bot.on('text', async (ctx) => {
   const session = sessions.get(ctx.from.id);
   const text = ctx.message.text.trim();
@@ -263,8 +286,11 @@ bot.on('text', async (ctx) => {
       return ctx.reply('Email tidak valid. Coba lagi ya.\nContoh: `namakamu@gmail.com`', { parse_mode: 'Markdown', ...cancelMenu() });
     }
 
-    const msg = await ctx.reply(`Mengirim magic link ke \`${email}\`...`, { parse_mode: 'Markdown' });
+    const frames = animationFrames(`Mengirim magic link ke ${email}`);
+    const msg = await ctx.reply(frames[0]);
+    const stopAnimation = animateMessage(ctx, msg.message_id, frames);
     const { ok, data, status } = await apiPost('/api/send-link', { email });
+    stopAnimation();
 
     if (!ok) {
       sessions.delete(ctx.from.id);
@@ -294,8 +320,11 @@ bot.on('text', async (ctx) => {
       return ctx.reply('Itu sepertinya bukan magic link Alight Motion.\nMagic link yang benar biasanya panjang dan ada `oobCode=...` di dalamnya.\n\nSalin ulang link dari email, lalu tempel lagi ke sini:', { ...cancelMenu() });
     }
 
-    const msg = await ctx.reply('Memverifikasi magic link dan mengaktifkan Pro 1 tahun...');
+    const frames = animationFrames('Membuat akun dan mengaktifkan Pro 1 tahun');
+    const msg = await ctx.reply(frames[0]);
+    const stopAnimation = animateMessage(ctx, msg.message_id, frames);
     const { ok, data, status } = await apiPost('/api/verify-link', { email, magicLink }, 45000);
+    stopAnimation();
 
     if (!ok) {
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
