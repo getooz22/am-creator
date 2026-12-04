@@ -319,21 +319,8 @@ bot.telegram.setMyCommands([
   { command: 'start', description: 'Mulai bot dan tampilkan menu utama' },
 ]).catch((err) => console.error('Gagal mendaftarkan menu perintah:', err));
 
-// Koneksi ke Telegram kadang terputus sesaat (misalnya ECONNRESET) pada saat bot
-// pertama kali dijalankan. Apabila itu terjadi, bot mencoba lagi setiap 5 detik
-// sampai berhasil, bukan langsung berhenti.
-async function launchWithRetry(attempt = 1) {
-  try {
-    await bot.launch();
-    console.log('Bot claim Alight Motion (Node.js) berjalan.');
-  } catch (err) {
-    console.error(`Gagal terhubung ke Telegram, percobaan ke-${attempt}: ${err.message}`);
-    console.log('Mencoba lagi dalam 5 detik...');
-    setTimeout(() => launchWithRetry(attempt + 1), 5000);
-  }
-}
-
-launchWithRetry();
+bot.launch();
+console.log('Bot claim Alight Motion (Node.js) berjalan.');
 
 // Graceful stop
 process.once('SIGINT', () => bot.stop('SIGINT'));
