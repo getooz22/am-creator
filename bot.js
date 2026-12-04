@@ -4,7 +4,7 @@
  * Alur Creator:
  *   1. User kirim email
  *   2. Bot kirim magic link via API  POST /api/send-link
- *   3. User cek email, copy magic link, paste ke bot
+ *   3. User cek email, salin magic link, lalu tempel ke bot
  *   4. Bot verifikasi via API       POST /api/verify-link
  *   5. Pro 1 Tahun aktif
  *
@@ -24,11 +24,11 @@ const API_BASE = (process.env.AM_API_BASE || 'https://am-api-service.vercel.app'
 const OWNER_USERNAME = (process.env.OWNER_USERNAME || 'mello088').trim().replace(/^@/, '');
 
 if (!BOT_TOKEN) {
-  console.error('❌ BOT_TOKEN belum diisi di .env - ambil dari @BotFather');
+  console.error('BOT_TOKEN belum diisi di .env - ambil dari @BotFather');
   process.exit(1);
 }
 if (!AM_API_KEY) {
-  console.error('❌ AM_API_KEY belum diisi di .env - klaim gratis di https://am-api-service.vercel.app/docs');
+  console.error('AM_API_KEY belum diisi di .env - klaim gratis di https://am-api-service.vercel.app/docs');
   process.exit(1);
 }
 
@@ -92,17 +92,17 @@ function formatResult(data, email) {
   const uid = pick('uid', 'localid', 'userid');
 
   const lines = [
-    '✅ *CLAIM BERHASIL!*',
+    '*Claim berhasil*',
     '',
-    `📧 Email: \`${email}\``,
-    '👑 Status: *PREMIUM\\_ACTIVE*',
-    '⏳ Durasi: *1 Tahun (365 hari)*',
+    `Email: \`${email}\``,
+    'Status: *Premium aktif*',
+    'Durasi: *1 tahun (365 hari)*',
   ];
-  if (status && String(status).toLowerCase() !== 'premium_active') lines.push(`📌 Detail Status: \`${status}\``);
-  if (expires) lines.push(`📅 Expires: \`${expires}\``);
-  if (uid) lines.push(`🆔 UID: \`${uid}\``);
-  if (token) lines.push(`🔑 Token: \`${String(token).slice(0, 40)}...\``);
-  lines.push('', 'Sekarang login di aplikasi Alight Motion pakai email di atas.', 'Kalau belum muncul Pro, tutup & buka lagi aplikasinya.');
+  if (status && String(status).toLowerCase() !== 'premium_active') lines.push(`Detail status: \`${status}\``);
+  if (expires) lines.push(`Berlaku sampai: \`${expires}\``);
+  if (uid) lines.push(`UID: \`${uid}\``);
+  if (token) lines.push(`Token: \`${String(token).slice(0, 40)}...\``);
+  lines.push('', 'Sekarang masuk di aplikasi Alight Motion memakai email di atas.', 'Kalau status Pro belum muncul, tutup lalu buka lagi aplikasinya.');
   if (!status && !expires && !uid) {
     lines.push('', 'Detail dari API:', '```json\n' + JSON.stringify(data, null, 2).slice(0, 1200) + '\n```');
   }
@@ -112,46 +112,46 @@ function formatResult(data, email) {
 // ---------- Keyboards ----------
 
 function ownerButton() {
-  return Markup.button.url('👑 Owner', `https://t.me/${OWNER_USERNAME}`);
+  return Markup.button.url('Owner', `https://t.me/${OWNER_USERNAME}`);
 }
 
 function mainMenu() {
   return Markup.inlineKeyboard([
-    [Markup.button.callback('🚀 Claim Pro 1 Tahun', 'claim')],
-    [ownerButton(), Markup.button.callback('❓ Bantuan', 'help')],
+    [Markup.button.callback('Claim Pro 1 Tahun', 'claim')],
+    [ownerButton(), Markup.button.callback('Bantuan', 'help')],
   ]);
 }
 
 // ---------- Texts ----------
 
 const START_TEXT = [
-  '👋 *Bot Claim Alight Motion Pro 1 Tahun*',
+  '*Bot claim Alight Motion Pro 1 tahun*',
   '',
   'Alurnya gampang:',
-  '1️⃣ Kirim email kamu',
-  '2️⃣ Magic link dikirim ke email itu',
-  '3️⃣ Buka email, copy magic link-nya, paste ke bot',
-  '4️⃣ Pro 1 tahun langsung aktif ✅',
+  '1. Kirim email kamu',
+  '2. Magic link dikirim ke email itu',
+  '3. Buka email, salin magic link, lalu tempel ke bot',
+  '4. Pro 1 tahun langsung aktif',
   '',
   'Pilih menu di bawah:',
 ].join('\n');
 
 const HELP_TEXT = [
-  '❓ *Bantuan*',
+  '*Bantuan*',
   '',
-  '*🚀 Claim Pro 1 Tahun* - Tap button di menu /start untuk mulai claim (kirim email → paste magic link)',
+  '*Claim Pro 1 tahun* - Tekan tombol di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
   '*/owner* - Hubungi owner bot',
   '*/cancel* - Batalkan proses yang lagi jalan',
   '',
-  '*Magic link di mana?*',
-  'Cek Inbox / Spam email kamu, dari *Alight Creative*.',
-  'Klik link-nya? *Jangan dulu* - copy link-nya (tekan lama → Salin URL) lalu paste ke bot.',
+  '*Magic link ada di mana?*',
+  'Cek inbox atau folder spam email kamu, dari *Alight Creative*.',
+  'Jangan klik link tersebut dulu. Salin linknya (tekan lama, lalu pilih salin URL), kemudian tempel ke bot.',
   'Biasanya link mengandung `oobCode=...`',
   '',
-  '*Link expired?* Ulangi dari /start, tap Claim lagi pakai email yang sama.',
+  '*Link kedaluwarsa?* Ulangi dari /start, lalu tekan tombol Claim lagi memakai email yang sama.',
 ].join('\n');
 
-const ASK_EMAIL_TEXT = '📧 *Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMagic link akan dikirim ke email ini, jadi pastikan aktif & bisa dibuka.';
+const ASK_EMAIL_TEXT = '*Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMagic link akan dikirim ke email ini, jadi pastikan aktif dan bisa dibuka.';
 
 // ---------- Handlers ----------
 
@@ -159,7 +159,7 @@ bot.start((ctx) => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu()
 bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown' }));
 
 bot.command('owner', (ctx) =>
-  ctx.reply(`👑 Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
+  ctx.reply(`Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
 );
 
 async function claimStart(ctx) {
@@ -176,7 +176,7 @@ bot.action('help', async (ctx) => {
 
 bot.command('cancel', (ctx) => {
   sessions.delete(ctx.from.id);
-  return ctx.reply('❌ Proses dibatalkan. Ketik /start untuk mulai lagi.');
+  return ctx.reply('Proses dibatalkan. Ketik /start untuk mulai lagi.');
 });
 
 // Flow utama: semua teks non-command masuk sini
@@ -185,29 +185,29 @@ bot.on('text', async (ctx) => {
   const text = ctx.message.text.trim();
 
   if (!session) {
-    return ctx.reply('Ketik /start untuk mulai, lalu tap 🚀 Claim Pro 1 Tahun.');
+    return ctx.reply('Ketik /start untuk mulai, lalu tekan tombol Claim Pro 1 tahun.');
   }
 
   // Step 1: terima email -> kirim magic link
   if (session.step === 'ask_email') {
     const email = text.toLowerCase();
     if (!EMAIL_RE.test(email)) {
-      return ctx.reply('❌ Email tidak valid. Coba lagi ya.\nContoh: `namakamu@gmail.com`', { parse_mode: 'Markdown' });
+      return ctx.reply('Email tidak valid. Coba lagi ya.\nContoh: `namakamu@gmail.com`', { parse_mode: 'Markdown' });
     }
 
-    const msg = await ctx.reply(`⏳ Mengirim magic link ke \`${email}\`...`, { parse_mode: 'Markdown' });
+    const msg = await ctx.reply(`Mengirim magic link ke \`${email}\`...`, { parse_mode: 'Markdown' });
     const { ok, data, status } = await apiPost('/api/send-link', { email });
 
     if (!ok) {
       sessions.delete(ctx.from.id);
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-        `❌ *Gagal kirim magic link* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nCek lagi emailnya, atau ulangi dari /start\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
-        { parse_mode: 'Markdown' }).catch(() => ctx.reply('❌ Gagal kirim magic link. Ulangi dari /start, tap Claim lagi'));
+        `*Gagal kirim magic link* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nCek lagi emailnya, atau ulangi dari /start\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
+        { parse_mode: 'Markdown' }).catch(() => ctx.reply('Gagal kirim magic link. Ulangi dari /start, lalu tekan tombol Claim lagi'));
     }
 
     sessions.set(ctx.from.id, { step: 'ask_magic_link', email });
     return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-      `✅ *Magic link terkirim!*\n\n📬 Cek Inbox (dan Spam) di \`${email}\`\nDari: Alight Creative\n\n👉 *Copy link di email itu, lalu paste ke sini.*\nTekan lama link-nya → Salin URL → paste di chat ini.\n\nKetik /cancel kalau mau batal.`,
+      `*Magic link terkirim*\n\nCek inbox (dan folder spam) di \`${email}\`\nDari: Alight Creative\n\n*Salin link di email itu, lalu tempel ke sini.*\nTekan lama link tersebut, pilih salin URL, lalu tempel di chat ini.\n\nKetik /cancel kalau mau batal.`,
       { parse_mode: 'Markdown' });
   }
 
@@ -216,22 +216,22 @@ bot.on('text', async (ctx) => {
     const email = session.email;
     if (!email) {
       sessions.delete(ctx.from.id);
-      return ctx.reply('Sesi habis. Ketik /start, lalu tap Claim lagi');
+      return ctx.reply('Sesi habis. Ketik /start, lalu tekan tombol Claim lagi');
     }
 
     const match = text.match(/https?:\/\/\S+/);
     const magicLink = match ? match[0] : text;
 
     if (!magicLink.includes('oobCode') && !/alight|firebase/i.test(magicLink)) {
-      return ctx.reply('⚠️ Itu kayaknya bukan magic link Alight Motion.\nMagic link yang benar biasanya panjang & ada `oobCode=...` di dalamnya.\n\nCopy ulang link dari email, lalu paste lagi ke sini:');
+      return ctx.reply('Itu sepertinya bukan magic link Alight Motion.\nMagic link yang benar biasanya panjang dan ada `oobCode=...` di dalamnya.\n\nSalin ulang link dari email, lalu tempel lagi ke sini:');
     }
 
-    const msg = await ctx.reply('⏳ Memverifikasi magic link & mengaktifkan Pro 1 tahun...');
+    const msg = await ctx.reply('Memverifikasi magic link dan mengaktifkan Pro 1 tahun...');
     const { ok, data, status } = await apiPost('/api/verify-link', { email, magicLink }, 45000);
 
     if (!ok) {
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-        `❌ *Verifikasi gagal* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nPenyebab umum:\n• Link sudah dipakai / expired → ulangi dari /start\n• Email tidak sama dengan yang menerima link\n• Link terpotong saat copy → copy full URL`,
+        `*Verifikasi gagal* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nPenyebab umum:\n- Link sudah dipakai atau kedaluwarsa, ulangi dari /start\n- Email tidak sama dengan yang menerima link\n- Link terpotong saat disalin, salin URL secara lengkap`,
         { parse_mode: 'Markdown' }).catch(() => {});
     }
 
@@ -246,7 +246,7 @@ bot.catch((err, ctx) => {
 });
 
 bot.launch();
-console.log('🤖 Bot Alight Motion Claim (Node.js) berjalan...');
+console.log('Bot claim Alight Motion (Node.js) berjalan.');
 
 // Graceful stop
 process.once('SIGINT', () => bot.stop('SIGINT'));
