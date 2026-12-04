@@ -206,21 +206,7 @@ const ASK_EMAIL_TEXT = '<blockquote><b>Kirim email kamu</b></blockquote>\n\nCont
 
 // ---------- Handlers ----------
 
-// Banner tampilan awal: file banner.png di folder yang sama dengan bot.js.
-// Apabila file tersebut ada, /start mengirim foto banner dengan teks awal sebagai caption.
-const BANNER_FILE = path.join(__dirname, 'banner.png');
-
-bot.start(async (ctx) => {
-  if (fs.existsSync(BANNER_FILE)) {
-    try {
-      return await ctx.replyWithPhoto(
-        { source: fs.createReadStream(BANNER_FILE) },
-        { caption: startText(), parse_mode: 'HTML', ...mainMenu() }
-      );
-    } catch { /* apabila gagal, kirim teks awal saja di bawah */ }
-  }
-  return ctx.reply(startText(), { parse_mode: 'HTML', ...mainMenu() });
-});
+bot.start((ctx) => ctx.reply(startText(), { parse_mode: 'HTML', ...mainMenu() }));
 bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'HTML', ...backMenu() }));
 
 bot.command('owner', (ctx) =>
@@ -230,10 +216,7 @@ bot.command('owner', (ctx) =>
 // Semua tombol mengubah pesan yang sama di tempat, tidak membuat pesan baru di bawahnya.
 async function editInPlace(ctx, text, extra) {
   try {
-    // Pesan awal berupa foto banner: teksnya berada di caption, jadi caption yang diubah.
-    const msg = ctx.callbackQuery && ctx.callbackQuery.message;
-    if (msg && msg.photo) await ctx.editMessageCaption(text, extra);
-    else await ctx.editMessageText(text, extra);
+    await ctx.editMessageText(text, extra);
   } catch (err) {
     const desc = (err && err.response && err.response.description) || '';
     if (!desc.includes('message is not modified')) {
