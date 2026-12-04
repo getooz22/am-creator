@@ -25,7 +25,9 @@ Tidak ada menu /auto dan /status.
 ## Tombol Batalkan
 
 Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.
-Tombol Batalkan muncul pada saat bot meminta email, pada saat bot menunggu magic link ditempel, dan di dalam pesan Bantuan. Apabila tombol tersebut ditekan, sesi proses yang sedang berjalan langsung dibatalkan dan user dapat mulai lagi dari /start.
+Tombol Batalkan muncul pada saat bot meminta email dan pada saat bot menunggu magic link ditempel. Apabila tombol tersebut ditekan, sesi proses yang sedang berjalan langsung dibatalkan dan user dapat mulai lagi dari /start.
+
+Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan Back, dan apabila ditekan user kembali ke menu awal.
 
 ## Menu di kiri bawah
 

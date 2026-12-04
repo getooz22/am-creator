@@ -128,6 +128,12 @@ function cancelMenu() {
   ]);
 }
 
+function backMenu() {
+  return Markup.inlineKeyboard([
+    [Markup.button.callback('Back', 'back')],
+  ]);
+}
+
 // ---------- Texts ----------
 
 const START_TEXT = [
@@ -147,7 +153,7 @@ const HELP_TEXT = [
   '',
   '*Claim Pro 1 tahun* - Tekan tombol di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
   '*/owner* - Hubungi owner bot',
-  '*Batalkan* - Tekan tombol Batalkan di bawah untuk membatalkan proses yang sedang berjalan',
+  '*Back* - Tekan tombol Back di bawah untuk kembali ke menu awal',
   '',
   '*Magic link ada di mana?*',
   'Cek inbox atau folder spam email kamu, dari *Alight Creative*.',
@@ -162,7 +168,7 @@ const ASK_EMAIL_TEXT = '*Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMa
 // ---------- Handlers ----------
 
 bot.start((ctx) => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() }));
-bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...cancelMenu() }));
+bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() }));
 
 bot.command('owner', (ctx) =>
   ctx.reply(`Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
@@ -177,7 +183,13 @@ bot.action('claim', async (ctx) => { await ctx.answerCbQuery(); return claimStar
 
 bot.action('help', async (ctx) => {
   await ctx.answerCbQuery();
-  return ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...cancelMenu() });
+  return ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() });
+});
+
+bot.action('back', async (ctx) => {
+  await ctx.answerCbQuery();
+  return ctx.editMessageText(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() })
+    .catch(() => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() }));
 });
 
 bot.action('cancel', async (ctx) => {
