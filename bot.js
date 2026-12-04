@@ -13,6 +13,7 @@
  *   BOT_TOKEN  - dari @BotFather
  *   AM_API_KEY - am_live_... klaim gratis di web API di atas
  *   OWNER_USERNAME - untuk button Owner (default: mello088)
+ *   NOTIF_CHANNEL_ID - channel tujuan notif akun berhasil dibuat (opsional)
  */
 
 require('dotenv').config();
@@ -22,6 +23,7 @@ const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const AM_API_KEY = (process.env.AM_API_KEY || '').trim();
 const API_BASE = (process.env.AM_API_BASE || 'https://am-api-service.vercel.app').replace(/\/+$/, '');
 const OWNER_USERNAME = (process.env.OWNER_USERNAME || 'mello088').trim().replace(/^@/, '');
+const NOTIF_CHANNEL_ID = (process.env.NOTIF_CHANNEL_ID || '').trim();
 
 if (!BOT_TOKEN) {
   console.error('BOT_TOKEN belum diisi di .env - ambil dari @BotFather');
@@ -142,6 +144,44 @@ function formatResult(data, email) {
     lines.push('', 'Detail dari API:', '<pre>' + escapeHtml(JSON.stringify(data, null, 2).slice(0, 1200)) + '</pre>');
   }
   return lines.join('\n');
+}
+
+// ---------- Notif channel: akun berhasil dibuat ----------
+// Setiap claim yang berhasil juga dilaporkan ke channel Telegram agar owner
+// bisa memantau akun yang sudah dibuat. Channel diatur lewat NOTIF_CHANNEL_ID
+// di .env, isinya ID channel (contoh: -1001234567890) atau username channel
+// (contoh: @namachannel). Bot harus menjadi admin di channel tersebut.
+// Apabila NOTIF_CHANNEL_ID kosong, notif tidak dikirim.
+
+function formatNotif(ctx, data, email) {
+  const waktu = new Date().toLocaleString('id-ID', {
+    timeZone: 'Asia/Makassar',
+    day: 'numeric', month: 'long', year: 'numeric',
+    hour: '2-digit', minute: '2-digit',
+  });
+  const oleh = ctx.from.username
+    ? `@${ctx.from.username} (${ctx.from.id})`
+    : `${ctx.from.first_name || 'User'} (${ctx.from.id})`;
+  const lines = [
+    '<blockquote><b>Akun berhasil dibuat</b></blockquote>',
+    '',
+    `Email: <code>${escapeHtml(email)}</code>`,
+    'Paket: Alight Motion Pro',
+    'Status: <b>Premium aktif</b>',
+    'Durasi: <b>1 tahun (365 hari)</b>',
+    `Dibuat oleh: ${escapeHtml(oleh)}`,
+    `Waktu: ${escapeHtml(waktu)} WITA`,
+  ];
+  return lines.join('\n');
+}
+
+async function sendSuccessNotif(ctx, data, email) {
+  if (!NOTIF_CHANNEL_ID) return;
+  try {
+    await bot.telegram.sendMessage(NOTIF_CHANNEL_ID, formatNotif(ctx, data, email), { parse_mode: 'HTML' });
+  } catch (err) {
+    console.error('Gagal mengirim notif ke channel:', err.message);
+  }
 }
 
 // ---------- Keyboards ----------
@@ -333,6 +373,7 @@ bot.on('text', async (ctx) => {
     }
 
     sessions.delete(ctx.from.id);
+    await sendSuccessNotif(ctx, data, email);
     return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
       formatResult(data, email), { parse_mode: 'HTML' }).catch(() => ctx.reply(formatResult(data, email), { parse_mode: 'HTML' }));
   }

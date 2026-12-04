@@ -31,6 +31,18 @@ Pada saat bot sedang bekerja, pesan proses tampil sebagai animasi. Pesan yang sa
 
 Begitu proses selesai, animasi berhenti dan pesan yang sama langsung berubah menjadi hasil akhir, misalnya Magic link terkirim atau Claim berhasil.
 
+## Notif channel
+
+Setiap akun yang berhasil dibuat juga dilaporkan ke channel Telegram, agar owner bisa memantau akun yang sudah jadi. Isi notifnya adalah email akun, paket Alight Motion Pro, status Premium aktif, durasi 1 tahun, user Telegram yang membuat, dan waktu pembuatan.
+
+Cara mengaturnya:
+
+1. Buat channel Telegram, lalu tambahkan bot sebagai admin di channel tersebut.
+2. Isi `NOTIF_CHANNEL_ID` di `.env` dengan ID channel (contoh: `-1001234567890`) atau username channel apabila channel bersifat publik (contoh: `@namachannel`).
+3. Jalankan ulang bot. Setiap claim yang berhasil setelah itu akan langsung terkirim sebagai pesan di channel.
+
+Untuk mendapatkan ID channel, teruskan (forward) salah satu pesan dari channel ke bot pemeriksa ID seperti @userinfobot, atau buka channel lewat Telegram Web dan lihat angka di alamatnya. Apabila `NOTIF_CHANNEL_ID` dikosongkan, notif tidak dikirim dan bot berjalan seperti biasa.
+
 ## Tombol Batalkan
 
 Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.
@@ -76,6 +88,7 @@ Menu ini tampil untuk semua user setelah bot dijalankan. Apabila menu belum munc
 2. Token bot: chat @BotFather di Telegram, ketik /newbot, lalu salin tokennya.
 3. Kunci API (`AM_API_KEY`): buka https://am-api-service.vercel.app/docs, ikuti saluran WhatsApp terlebih dahulu, lalu klaim key `am_live_...`.
 4. Tombol Owner: isi `OWNER_USERNAME=mello088` (tanpa @) di `.env`.
+5. Notif channel (opsional): isi `NOTIF_CHANNEL_ID` di `.env` dan jadikan bot admin di channel tersebut.
 
 ## Cara menjalankan
 
