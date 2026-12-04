@@ -29,6 +29,10 @@ Tombol Batalkan muncul pada saat bot meminta email dan pada saat bot menunggu ma
 
 Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan Back, dan apabila ditekan user kembali ke menu awal.
 
+## Tombol berubah di tempat
+
+Semua tombol mengubah pesan yang sama di tempat melalui `editMessageText`, tidak membuat pesan baru di bawahnya. Contohnya, tombol Claim mengubah pesan menu awal menjadi permintaan email, tombol Bantuan mengubah pesan yang sama menjadi isi bantuan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
+
 ## Menu di kiri bawah
 
 Bot mendaftarkan daftar perintah ke Telegram melalui `setMyCommands`, sehingga tombol biru bertuliskan Menu muncul di kiri bawah kolom chat. Isi menu tersebut hanya satu perintah:

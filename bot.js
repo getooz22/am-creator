@@ -174,31 +174,38 @@ bot.command('owner', (ctx) =>
   ctx.reply(`Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
 );
 
-async function claimStart(ctx) {
-  sessions.set(ctx.from.id, { step: 'ask_email' });
-  return ctx.reply(ASK_EMAIL_TEXT, { parse_mode: 'Markdown', ...cancelMenu() });
+// Semua tombol mengubah pesan yang sama di tempat, tidak membuat pesan baru di bawahnya.
+async function editInPlace(ctx, text, extra) {
+  try {
+    await ctx.editMessageText(text, extra);
+  } catch (err) {
+    const desc = (err && err.response && err.response.description) || '';
+    if (!desc.includes('message is not modified')) {
+      await ctx.reply(text, extra).catch(() => {});
+    }
+  }
 }
 
-bot.action('claim', async (ctx) => { await ctx.answerCbQuery(); return claimStart(ctx); });
+bot.action('claim', async (ctx) => {
+  await ctx.answerCbQuery();
+  sessions.set(ctx.from.id, { step: 'ask_email' });
+  return editInPlace(ctx, ASK_EMAIL_TEXT, { parse_mode: 'Markdown', ...cancelMenu() });
+});
 
 bot.action('help', async (ctx) => {
   await ctx.answerCbQuery();
-  return ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() });
+  return editInPlace(ctx, HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() });
 });
 
 bot.action('back', async (ctx) => {
   await ctx.answerCbQuery();
-  return ctx.editMessageText(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() })
-    .catch(() => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() }));
+  return editInPlace(ctx, START_TEXT, { parse_mode: 'Markdown', ...mainMenu() });
 });
 
 bot.action('cancel', async (ctx) => {
-  await ctx.answerCbQuery();
   const hadSession = sessions.delete(ctx.from.id);
-  if (!hadSession) {
-    return ctx.reply('Tidak ada proses yang sedang berjalan.');
-  }
-  return ctx.reply('Proses dibatalkan. Ketik /start untuk mulai lagi.', { ...mainMenu() });
+  await ctx.answerCbQuery(hadSession ? 'Proses dibatalkan' : 'Tidak ada proses yang sedang berjalan');
+  return editInPlace(ctx, START_TEXT, { parse_mode: 'Markdown', ...mainMenu() });
 });
 
 // Flow utama: semua teks non-command masuk sini
