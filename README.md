@@ -29,6 +29,18 @@ Tombol Batalkan muncul pada saat bot meminta email dan pada saat bot menunggu ma
 
 Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan Back, dan apabila ditekan user kembali ke menu awal.
 
+## Statistik bot
+
+Di bawah bagian Information Bot pada pesan /start, bot menampilkan statistik:
+
+```
+Statistik bot:
+Total user: 0
+Developer: @mello088
+```
+
+Total user adalah jumlah user unik yang pernah berinteraksi dengan bot, dihitung berdasarkan ID Telegram dan dicatat satu kali untuk setiap user. Data user disimpan di `data/users.json` agar totalnya tidak hilang saat bot dimulai ulang. Nama developer diambil dari `OWNER_USERNAME` di `.env`.
+
 ## Tombol berubah di tempat
 
 Semua tombol mengubah pesan yang sama di tempat melalui `editMessageText`, tidak membuat pesan baru di bawahnya. Contohnya, tombol Claim mengubah pesan menu awal menjadi permintaan email, tombol Bantuan mengubah pesan yang sama menjadi isi bantuan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.

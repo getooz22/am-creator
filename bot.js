@@ -37,6 +37,36 @@ const bot = new Telegraf(BOT_TOKEN);
 // State per user: Map<userId, { step: 'ask_email'|'ask_magic_link', email?: string }>
 const sessions = new Map();
 
+// ---------- Statistik: total user ----------
+// Setiap user yang pernah berinteraksi dicatat satu kali berdasarkan ID Telegram.
+// Data disimpan di data/users.json agar total user tidak hilang saat bot dimulai ulang.
+const fs = require('fs');
+const path = require('path');
+const USERS_FILE = path.join(__dirname, 'data', 'users.json');
+const users = new Set();
+try {
+  const saved = JSON.parse(fs.readFileSync(USERS_FILE, 'utf8'));
+  if (Array.isArray(saved)) saved.forEach((id) => users.add(id));
+} catch { /* file belum ada, mulai dari kosong */ }
+
+function saveUsers() {
+  try {
+    fs.mkdirSync(path.dirname(USERS_FILE), { recursive: true });
+    fs.writeFileSync(USERS_FILE, JSON.stringify([...users]));
+  } catch (err) {
+    console.error('Gagal menyimpan data user:', err.message);
+  }
+}
+
+function registerUser(ctx) {
+  if (ctx.from && !users.has(ctx.from.id)) {
+    users.add(ctx.from.id);
+    saveUsers();
+  }
+}
+
+bot.use((ctx, next) => { registerUser(ctx); return next(); });
+
 const EMAIL_RE = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
 
 // ---------- API Client (native fetch, Node 18+) ----------
@@ -136,17 +166,23 @@ function backMenu() {
 
 // ---------- Texts ----------
 
-const START_TEXT = [
-  '*Bot claim Alight Motion Pro 1 tahun*',
-  '',
-  'Information Bot:',
-  '1. Kirim email kamu',
-  '2. Magic link dikirim ke email itu',
-  '3. Buka email, salin magic link, lalu tempel ke bot',
-  '4. Pro 1 tahun langsung aktif',
-  '',
-  'Pilih menu di bawah:',
-].join('\n');
+function startText() {
+  return [
+    '*Bot claim Alight Motion Pro 1 tahun*',
+    '',
+    'Information Bot:',
+    '1. Kirim email kamu',
+    '2. Magic link dikirim ke email itu',
+    '3. Buka email, salin magic link, lalu tempel ke bot',
+    '4. Pro 1 tahun langsung aktif',
+    '',
+    'Statistik bot:',
+    `Total user: ${users.size}`,
+    `Developer: @${OWNER_USERNAME}`,
+    '',
+    'Pilih menu di bawah:',
+  ].join('\n');
+}
 
 const HELP_TEXT = [
   '*Bantuan*',
@@ -167,7 +203,7 @@ const ASK_EMAIL_TEXT = '*Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMa
 
 // ---------- Handlers ----------
 
-bot.start((ctx) => ctx.reply(START_TEXT, { parse_mode: 'Markdown', ...mainMenu() }));
+bot.start((ctx) => ctx.reply(startText(), { parse_mode: 'Markdown', ...mainMenu() }));
 bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() }));
 
 bot.command('owner', (ctx) =>
@@ -199,13 +235,13 @@ bot.action('help', async (ctx) => {
 
 bot.action('back', async (ctx) => {
   await ctx.answerCbQuery();
-  return editInPlace(ctx, START_TEXT, { parse_mode: 'Markdown', ...mainMenu() });
+  return editInPlace(ctx, startText(), { parse_mode: 'Markdown', ...mainMenu() });
 });
 
 bot.action('cancel', async (ctx) => {
   const hadSession = sessions.delete(ctx.from.id);
   await ctx.answerCbQuery(hadSession ? 'Proses dibatalkan' : 'Tidak ada proses yang sedang berjalan');
-  return editInPlace(ctx, START_TEXT, { parse_mode: 'Markdown', ...mainMenu() });
+  return editInPlace(ctx, startText(), { parse_mode: 'Markdown', ...mainMenu() });
 });
 
 // Flow utama: semua teks non-command masuk sini
