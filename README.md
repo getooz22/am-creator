@@ -95,6 +95,12 @@ docker run -d --env-file .env --name am-bot-node am-bot-node
 
 Bot harus tetap menyala selama dipakai (polling). Untuk berjalan 24 jam, jalankan di VPS, Railway, atau Render.
 
+## Mengatasi error ECONNRESET
+
+Error `ECONNRESET` pada saat memanggil `getMe` berarti koneksi ke server Telegram terputus. Penyebabnya hampir selalu jaringan, bukan kode bot, misalnya koneksi internet tidak stabil atau jaringan yang dipakai membatasi akses ke `api.telegram.org`.
+
+Bot sudah dilengkapi percobaan ulang otomatis: apabila koneksi gagal pada saat dijalankan, bot mencoba lagi setiap 5 detik sampai berhasil. Apabila error terus berulang, ganti jaringan (misalnya dari wifi ke data seluler) atau gunakan VPN, lalu jalankan ulang bot.
+
 ## Endpoint yang dipakai
 
 | Fitur | Method | Endpoint | Body atau header |
