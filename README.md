@@ -22,6 +22,18 @@ Menu lain: Owner (tombol) dan Panduan (tombol).
 Tidak ada menu /auto dan /status.
 ```
 
+## Banner tampilan awal
+
+Banner dipasang dari dalam bot oleh owner, tidak perlu mengunggah file secara manual. Perintahnya adalah `/setbanner`, dan perintah ini juga tampil di tombol Menu di kiri bawah.
+
+Caranya:
+
+1. Owner membuka chat bot, lalu ketik `/setbanner`.
+2. Bot membalas dengan permintaan mengirim foto, lalu owner mengirim foto bannernya. Foto juga bisa langsung dikirim dengan caption `/setbanner`, atau perintah `/setbanner` dikirim sebagai balasan pada sebuah foto.
+3. Bot menyimpan foto tersebut sebagai file `banner.png` di folder bot, lalu banner tampil pada saat user menekan /start, dengan teks awal sebagai caption di bawahnya.
+
+Perintah ini hanya bekerja untuk owner, yaitu akun Telegram yang usernamenya sama dengan `OWNER_USERNAME` di `.env`. User lain yang mencobanya akan menerima balasan bahwa perintah ini khusus owner. Untuk mengganti banner, ulangi cara yang sama dengan foto baru. Apabila belum ada banner yang dipasang, /start tampil sebagai teks seperti biasa.
+
 ## Tombol Batalkan
 
 Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.
@@ -47,15 +59,16 @@ Total user adalah jumlah user unik yang pernah berinteraksi dengan bot, dihitung
 
 ## Tombol berubah di tempat
 
-Semua tombol mengubah pesan yang sama di tempat melalui `editMessageText`, tidak membuat pesan baru di bawahnya. Contohnya, tombol Create mengubah pesan menu awal menjadi permintaan email, tombol Panduan mengubah pesan yang sama menjadi isi panduan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
+Semua tombol mengubah pesan yang sama di tempat, tidak membuat pesan baru di bawahnya. Pada pesan teks perubahan dilakukan melalui `editMessageText`, sedangkan pada pesan foto banner perubahan dilakukan melalui `editMessageCaption` sehingga banner tetap tampil di bagian atas. Contohnya, tombol Create mengubah pesan menu awal menjadi permintaan email, tombol Panduan mengubah pesan yang sama menjadi isi panduan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
 
 ## Menu di kiri bawah
 
-Bot mendaftarkan daftar perintah ke Telegram melalui `setMyCommands`, sehingga tombol biru bertuliskan Menu muncul di kiri bawah kolom chat. Isi menu tersebut hanya satu perintah:
+Bot mendaftarkan daftar perintah ke Telegram melalui `setMyCommands`, sehingga tombol biru bertuliskan Menu muncul di kiri bawah kolom chat. Isi menu tersebut ada dua perintah:
 
 | Perintah | Keterangan |
 |---|---|
 | `/start` | Mulai bot dan tampilkan menu utama |
+| `/setbanner` | Pasang banner tampilan awal (khusus owner) |
 
 Perintah lain seperti `/owner` dan `/help` tetap dapat diketik manual, tetapi tidak ditampilkan di menu ini.
 

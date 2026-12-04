@@ -206,8 +206,76 @@ const ASK_EMAIL_TEXT = '<blockquote><b>Kirim email kamu</b></blockquote>\n\nCont
 
 // ---------- Handlers ----------
 
-bot.start((ctx) => ctx.reply(startText(), { parse_mode: 'HTML', ...mainMenu() }));
+// Banner tampilan awal disimpan sebagai file banner.png di folder yang sama
+// dengan bot.js. Banner dipasang oleh owner melalui perintah /setbanner.
+// Apabila file tersebut ada, /start mengirim foto banner dengan teks awal sebagai caption.
+const BANNER_FILE = path.join(__dirname, 'banner.png');
+
+bot.start(async (ctx) => {
+  if (fs.existsSync(BANNER_FILE)) {
+    try {
+      return await ctx.replyWithPhoto(
+        { source: fs.createReadStream(BANNER_FILE) },
+        { caption: startText(), parse_mode: 'HTML', ...mainMenu() }
+      );
+    } catch { /* apabila gagal, kirim teks awal saja di bawah */ }
+  }
+  return ctx.reply(startText(), { parse_mode: 'HTML', ...mainMenu() });
+});
 bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'HTML', ...backMenu() }));
+
+// ---------- Banner oleh owner ----------
+
+// Owner dikenali dari username Telegram yang sama dengan OWNER_USERNAME di .env.
+function isOwner(ctx) {
+  return Boolean(ctx.from && ctx.from.username &&
+    ctx.from.username.toLowerCase() === String(OWNER_USERNAME).toLowerCase());
+}
+
+// Unduh foto dari Telegram lalu simpan sebagai banner.png.
+async function saveBanner(ctx, photoSizes) {
+  const largest = photoSizes[photoSizes.length - 1];
+  const link = await ctx.telegram.getFileLink(largest.file_id);
+  const res = await fetch(link.href);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const buffer = Buffer.from(await res.arrayBuffer());
+  fs.writeFileSync(BANNER_FILE, buffer);
+}
+
+// /setbanner: owner mengirim perintah ini, lalu mengirim foto bannernya.
+// Foto juga bisa langsung dikirim dengan caption /setbanner, atau perintah ini
+// dikirim sebagai balasan (reply) pada sebuah foto.
+bot.command('setbanner', async (ctx) => {
+  if (!isOwner(ctx)) return ctx.reply('Perintah ini khusus owner bot.');
+  const replied = ctx.message.reply_to_message;
+  if (replied && replied.photo) {
+    try {
+      await saveBanner(ctx, replied.photo);
+      return ctx.reply('Banner berhasil dipasang. Tekan /start untuk melihat hasilnya.');
+    } catch {
+      return ctx.reply('Banner gagal dipasang. Coba kirim lagi fotonya.');
+    }
+  }
+  sessions.set(ctx.from.id, { step: 'await_banner' });
+  return ctx.reply('Kirim foto yang mau dijadikan banner tampilan awal.');
+});
+
+// Foto yang masuk: diproses apabila caption-nya /setbanner atau owner sedang
+// berada di langkah mengirim banner setelah /setbanner.
+bot.on('photo', async (ctx) => {
+  const session = sessions.get(ctx.from.id);
+  const caption = (ctx.message.caption || '').trim().toLowerCase();
+  const wantsBanner = caption.startsWith('/setbanner') || (session && session.step === 'await_banner');
+  if (!wantsBanner) return;
+  if (!isOwner(ctx)) return ctx.reply('Perintah ini khusus owner bot.');
+  sessions.delete(ctx.from.id);
+  try {
+    await saveBanner(ctx, ctx.message.photo);
+    return ctx.reply('Banner berhasil dipasang. Tekan /start untuk melihat hasilnya.');
+  } catch {
+    return ctx.reply('Banner gagal dipasang. Coba kirim lagi fotonya.');
+  }
+});
 
 bot.command('owner', (ctx) =>
   ctx.reply(`Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
@@ -216,7 +284,10 @@ bot.command('owner', (ctx) =>
 // Semua tombol mengubah pesan yang sama di tempat, tidak membuat pesan baru di bawahnya.
 async function editInPlace(ctx, text, extra) {
   try {
-    await ctx.editMessageText(text, extra);
+    // Pesan awal berupa foto banner: teksnya berada di caption, jadi caption yang diubah.
+    const msg = ctx.callbackQuery && ctx.callbackQuery.message;
+    if (msg && msg.photo) await ctx.editMessageCaption(text, extra);
+    else await ctx.editMessageText(text, extra);
   } catch (err) {
     const desc = (err && err.response && err.response.description) || '';
     if (!desc.includes('message is not modified')) {
@@ -317,6 +388,7 @@ bot.catch((err, ctx) => {
 // Tombol ini hanya muncul setelah daftar perintah ini didaftarkan ke Telegram.
 bot.telegram.setMyCommands([
   { command: 'start', description: 'Mulai bot dan tampilkan menu utama' },
+  { command: 'setbanner', description: 'Pasang banner tampilan awal (khusus owner)' },
 ]).catch((err) => console.error('Gagal mendaftarkan menu perintah:', err));
 
 bot.launch();
