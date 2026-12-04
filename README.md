@@ -35,6 +35,7 @@ Pada pesan /start, bot menampilkan statistik tepat di bawah tulisan Information.
 
 ```
 Bot Creator Alight Motion 1 Tahun (label berwarna)
+
 Information
 Total user: 0
 Developer: @mello088

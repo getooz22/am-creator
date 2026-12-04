@@ -171,6 +171,7 @@ function backMenu() {
 function startText() {
   return [
     '<blockquote><b>Bot Creator Alight Motion 1 Tahun</b></blockquote>',
+    '',
     'Information',
     `Total user: ${users.size}`,
     `Developer: @${OWNER_USERNAME}`,
