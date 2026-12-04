@@ -1,8 +1,10 @@
-# Bot Telegram - Claim Alight Motion Pro 1 Tahun
+# Bot Telegram - Claim Alight Motion Pro 1 Tahun (Node.js)
 
-Bot untuk creator: user kirim email → magic link masuk ke email → user paste magic link ke bot → Pro 1 tahun aktif.
+Bot claim Alight Motion Pro 1 tahun pakai Node.js:
+user kirim email → magic link masuk ke email → user paste magic link ke bot → Pro 1 tahun aktif.
 
 Pakai REST API: https://am-api-service.vercel.app/docs
+Library: Telegraf + native fetch (Node 18+, tanpa axios).
 
 ## Alur di Bot
 
@@ -16,30 +18,25 @@ Pakai REST API: https://am-api-service.vercel.app/docs
        5. Bot: POST /api/verify-link {"email": "...", "magicLink": "..."}
        6. Bot tampilkan: PREMIUM_ACTIVE 1 Tahun ✅
 
-  /cancel -> batalkan proses
+Menu lain: 👑 Owner (button) | ❓ Bantuan | /cancel
+Tidak ada menu /auto dan /status.
 ```
 
 ## Syarat
 
-1. **Bot Token** - chat @BotFather di Telegram → /newbot → copy token
-2. **AM API Key** - buka https://am-api-service.vercel.app/docs
-   - Wajib follow Saluran WhatsApp di web itu dulu
-   - Klik klaim → copy key format `am_live_...`
-   - Tanpa key ini API balas `401: API Key diperlukan` (sudah dites)
-3. **Button Owner** - di menu utama ada button 👑 Owner di samping Bantuan.
-   Isi di `.env`: `OWNER_USERNAME=username_kamu` (tanpa @) - button akan membuka `https://t.me/<username>`.
-   Kalau tidak punya username, isi `OWNER_ID=` dengan ID Telegram dari @userinfobot.
+1. Node.js 18 ke atas
+2. **Bot Token** - chat @BotFather di Telegram → /newbot → copy token
+3. **AM API Key** - buka https://am-api-service.vercel.app/docs, follow Saluran WhatsApp dulu, lalu klaim key `am_live_...`
+4. **Button Owner** - isi `OWNER_USERNAME=username_kamu` (tanpa @) di `.env`
 
 ## Cara Jalanin
 
-### Di PC / Laptop / VPS / Termux
-
 ```bash
-cd bot-alightmotion-telegram
-pip install -r requirements.txt
+npm install
 cp .env.example .env
-# edit .env, isi BOT_TOKEN dan AM_API_KEY
-python bot.py
+# edit .env, isi BOT_TOKEN, AM_API_KEY, OWNER_USERNAME
+npm start
+# atau: node bot.js
 ```
 
 ### Pakai Docker
@@ -47,18 +44,11 @@ python bot.py
 ```bash
 cp .env.example .env
 # edit .env dulu
-docker build -t am-bot .
-docker run -d --env-file .env --name am-bot am-bot
+docker build -t am-bot-node .
+docker run -d --env-file .env --name am-bot-node am-bot-node
 ```
 
-Bot harus tetap nyala selama dipakai (polling). Untuk 24 jam, jalanin di VPS / Railway / Render / PC yang selalu on.
-
-## Catatan Penting
-
-- Magic link jangan diklik dulu di email - copy URL-nya, paste ke bot. Kalau sudah diklik/dipakai, link bisa hangus, ulangi /claim.
-- Link expired / gagal verify paling sering karena: link terpotong, email beda, atau link sudah dipakai.
-- Jangan share file `.env` ke siapa pun - isinya token bot + API key kamu.
-- Simpan kerjaan user tidak disimpan bot ini - email hanya dipakai selama proses claim, lalu dihapus dari memori bot (`context.user_data.clear()`).
+Bot harus tetap nyala selama dipakai (polling). Untuk 24 jam, jalanin di VPS / Railway / Render.
 
 ## Endpoint yang Dipakai
 
