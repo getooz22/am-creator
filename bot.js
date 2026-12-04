@@ -97,6 +97,11 @@ function apiErrorMsg(data) {
   return data.error || data.message || data.msg || JSON.stringify(data, null, 2).slice(0, 800);
 }
 
+// Untuk pesan berformat HTML: teks dari luar (email, balasan API) wajib diamankan dulu.
+function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 function formatResult(data, email) {
   const flat = {};
   (function walk(obj, prefix = '') {
@@ -122,19 +127,19 @@ function formatResult(data, email) {
   const uid = pick('uid', 'localid', 'userid');
 
   const lines = [
-    '*Claim berhasil*',
+    '<blockquote><b>Claim berhasil</b></blockquote>',
     '',
-    `Email: \`${email}\``,
-    'Status: *Premium aktif*',
-    'Durasi: *1 tahun (365 hari)*',
+    `Email: <code>${escapeHtml(email)}</code>`,
+    'Status: <b>Premium aktif</b>',
+    'Durasi: <b>1 tahun (365 hari)</b>',
   ];
-  if (status && String(status).toLowerCase() !== 'premium_active') lines.push(`Detail status: \`${status}\``);
-  if (expires) lines.push(`Berlaku sampai: \`${expires}\``);
-  if (uid) lines.push(`UID: \`${uid}\``);
-  if (token) lines.push(`Token: \`${String(token).slice(0, 40)}...\``);
+  if (status && String(status).toLowerCase() !== 'premium_active') lines.push(`Detail status: <code>${escapeHtml(status)}</code>`);
+  if (expires) lines.push(`Berlaku sampai: <code>${escapeHtml(expires)}</code>`);
+  if (uid) lines.push(`UID: <code>${escapeHtml(uid)}</code>`);
+  if (token) lines.push(`Token: <code>${escapeHtml(String(token).slice(0, 40))}...</code>`);
   lines.push('', 'Sekarang masuk di aplikasi Alight Motion memakai email di atas.', 'Kalau status Pro belum muncul, tutup lalu buka lagi aplikasinya.');
   if (!status && !expires && !uid) {
-    lines.push('', 'Detail dari API:', '```json\n' + JSON.stringify(data, null, 2).slice(0, 1200) + '\n```');
+    lines.push('', 'Detail dari API:', '<pre>' + escapeHtml(JSON.stringify(data, null, 2).slice(0, 1200)) + '</pre>');
   }
   return lines.join('\n');
 }
@@ -180,27 +185,29 @@ function startText() {
   ].join('\n');
 }
 
+// Semua judul pesan memakai tag blockquote HTML agar tampil sebagai label berwarna.
+// Pemanggil teks-teks ini wajib memakai parse_mode HTML.
 const HELP_TEXT = [
-  '*Bantuan*',
+  '<blockquote><b>Bantuan</b></blockquote>',
   '',
-  '*Claim Pro 1 tahun* - Tekan tombol di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
-  '*/owner* - Hubungi owner bot',
-  '*Back* - Tekan tombol Back di bawah untuk kembali ke menu awal',
+  '<b>Claim Pro 1 tahun</b> - Tekan tombol di menu /start untuk mulai claim (kirim email, lalu tempel magic link)',
+  '<b>/owner</b> - Hubungi owner bot',
+  '<b>Back</b> - Tekan tombol Back di bawah untuk kembali ke menu awal',
   '',
-  '*Magic link ada di mana?*',
-  'Cek inbox atau folder spam email kamu, dari *Alight Creative*.',
+  '<blockquote><b>Magic link ada di mana?</b></blockquote>',
+  'Cek inbox atau folder spam email kamu, dari <b>Alight Creative</b>.',
   'Jangan klik link tersebut dulu. Salin linknya (tekan lama, lalu pilih salin URL), kemudian tempel ke bot.',
-  'Biasanya link mengandung `oobCode=...`',
+  'Biasanya link mengandung <code>oobCode=...</code>',
   '',
-  '*Link kedaluwarsa?* Ulangi dari /start, lalu tekan tombol Claim lagi memakai email yang sama.',
+  '<b>Link kedaluwarsa?</b> Ulangi dari /start, lalu tekan tombol Claim lagi memakai email yang sama.',
 ].join('\n');
 
-const ASK_EMAIL_TEXT = '*Kirim email kamu*\n\nContoh: `namakamu@gmail.com`\n\nMagic link akan dikirim ke email ini, jadi pastikan aktif dan bisa dibuka.';
+const ASK_EMAIL_TEXT = '<blockquote><b>Kirim email kamu</b></blockquote>\n\nContoh: <code>namakamu@gmail.com</code>\n\nMagic link akan dikirim ke email ini, jadi pastikan aktif dan bisa dibuka.';
 
 // ---------- Handlers ----------
 
 bot.start((ctx) => ctx.reply(startText(), { parse_mode: 'HTML', ...mainMenu() }));
-bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() }));
+bot.help((ctx) => ctx.reply(HELP_TEXT, { parse_mode: 'HTML', ...backMenu() }));
 
 bot.command('owner', (ctx) =>
   ctx.reply(`Owner: @${OWNER_USERNAME}`, Markup.inlineKeyboard([[ownerButton()]]))
@@ -221,12 +228,12 @@ async function editInPlace(ctx, text, extra) {
 bot.action('claim', async (ctx) => {
   await ctx.answerCbQuery();
   sessions.set(ctx.from.id, { step: 'ask_email' });
-  return editInPlace(ctx, ASK_EMAIL_TEXT, { parse_mode: 'Markdown', ...cancelMenu() });
+  return editInPlace(ctx, ASK_EMAIL_TEXT, { parse_mode: 'HTML', ...cancelMenu() });
 });
 
 bot.action('help', async (ctx) => {
   await ctx.answerCbQuery();
-  return editInPlace(ctx, HELP_TEXT, { parse_mode: 'Markdown', ...backMenu() });
+  return editInPlace(ctx, HELP_TEXT, { parse_mode: 'HTML', ...backMenu() });
 });
 
 bot.action('back', async (ctx) => {
@@ -262,14 +269,14 @@ bot.on('text', async (ctx) => {
     if (!ok) {
       sessions.delete(ctx.from.id);
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-        `*Gagal kirim magic link* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nCek lagi emailnya, atau ulangi dari /start\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
-        { parse_mode: 'Markdown' }).catch(() => ctx.reply('Gagal kirim magic link. Ulangi dari /start, lalu tekan tombol Claim lagi'));
+        `<blockquote><b>Gagal kirim magic link</b></blockquote>\nKode: HTTP ${status}\n\n${escapeHtml(apiErrorMsg(data))}\n\nCek lagi emailnya, atau ulangi dari /start\nKalau error-nya soal API Key, owner bot harus klaim key dulu di am-api-service.vercel.app/docs`,
+        { parse_mode: 'HTML' }).catch(() => ctx.reply('Gagal kirim magic link. Ulangi dari /start, lalu tekan tombol Claim lagi'));
     }
 
     sessions.set(ctx.from.id, { step: 'ask_magic_link', email });
     return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-      `*Magic link terkirim*\n\nCek inbox (dan folder spam) di \`${email}\`\nDari: Alight Creative\n\n*Salin link di email itu, lalu tempel ke sini.*\nTekan lama link tersebut, pilih salin URL, lalu tempel di chat ini.\n\nTekan tombol Batalkan di bawah apabila ingin membatalkan.`,
-      { parse_mode: 'Markdown', ...cancelMenu() });
+      `<blockquote><b>Magic link terkirim</b></blockquote>\n\nCek inbox (dan folder spam) di <code>${escapeHtml(email)}</code>\nDari: Alight Creative\n\n<b>Salin link di email itu, lalu tempel ke sini.</b>\nTekan lama link tersebut, pilih salin URL, lalu tempel di chat ini.\n\nTekan tombol Batalkan di bawah apabila ingin membatalkan.`,
+      { parse_mode: 'HTML', ...cancelMenu() });
   }
 
   // Step 2: terima magic link -> verify
@@ -292,13 +299,13 @@ bot.on('text', async (ctx) => {
 
     if (!ok) {
       return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-        `*Verifikasi gagal* (HTTP ${status})\n\n${apiErrorMsg(data)}\n\nPenyebab umum:\n- Link sudah dipakai atau kedaluwarsa, ulangi dari /start\n- Email tidak sama dengan yang menerima link\n- Link terpotong saat disalin, salin URL secara lengkap`,
-        { parse_mode: 'Markdown' }).catch(() => {});
+        `<blockquote><b>Verifikasi gagal</b></blockquote>\nKode: HTTP ${status}\n\n${escapeHtml(apiErrorMsg(data))}\n\nPenyebab umum:\n- Link sudah dipakai atau kedaluwarsa, ulangi dari /start\n- Email tidak sama dengan yang menerima link\n- Link terpotong saat disalin, salin URL secara lengkap`,
+        { parse_mode: 'HTML' }).catch(() => {});
     }
 
     sessions.delete(ctx.from.id);
     return ctx.telegram.editMessageText(ctx.chat.id, msg.message_id, undefined,
-      formatResult(data, email), { parse_mode: 'Markdown' }).catch(() => ctx.reply(formatResult(data, email)));
+      formatResult(data, email), { parse_mode: 'HTML' }).catch(() => ctx.reply(formatResult(data, email), { parse_mode: 'HTML' }));
   }
 });
 

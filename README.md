@@ -31,7 +31,9 @@ Di dalam pesan Bantuan tidak ada tombol Batalkan. Tombol di Bantuan bertuliskan 
 
 ## Statistik bot
 
-Pada pesan /start, bot menampilkan statistik tepat di bawah tulisan Information. Hanya judul Bot Creator Alight Motion 1 Tahun yang dibuat dengan tag blockquote HTML, sehingga Telegram menampilkannya sebagai label dengan garis warna di sisi kiri. Tulisan Information tampil sebagai teks biasa tanpa warna:
+Pada pesan /start, bot menampilkan statistik tepat di bawah tulisan Information. Hanya judul Bot Creator Alight Motion 1 Tahun yang dibuat dengan tag blockquote HTML, sehingga Telegram menampilkannya sebagai label dengan garis warna di sisi kiri. Tulisan Information tampil sebagai teks biasa tanpa warna.
+
+Semua judul pesan lain juga memakai label berwarna yang sama, yaitu Bantuan, Magic link ada di mana, Kirim email kamu, Magic link terkirim, Gagal kirim magic link, Verifikasi gagal, dan Claim berhasil:
 
 ```
 Bot Creator Alight Motion 1 Tahun (label berwarna)
