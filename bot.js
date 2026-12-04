@@ -166,7 +166,7 @@ function maskEmail(email) {
 
 function formatNotif(ctx, data, email) {
   const waktu = new Date().toLocaleString('id-ID', {
-    timeZone: 'Asia/Makassar',
+    timeZone: 'Asia/Jakarta',
     day: 'numeric', month: 'long', year: 'numeric',
     hour: '2-digit', minute: '2-digit',
   });
@@ -181,7 +181,7 @@ function formatNotif(ctx, data, email) {
     'Status: <b>Premium aktif</b>',
     'Durasi: <b>1 tahun (365 hari)</b>',
     `Dibuat oleh: ${escapeHtml(oleh)}`,
-    `Waktu: ${escapeHtml(waktu)} WITA`,
+    `Waktu: ${escapeHtml(waktu)} WIB`,
   ];
   return lines.join('\n');
 }
