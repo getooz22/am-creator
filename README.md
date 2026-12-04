@@ -22,6 +22,12 @@ Menu lain: Owner (tombol) dan Panduan (tombol).
 Tidak ada menu /auto dan /status.
 ```
 
+## Banner tampilan awal
+
+File banner `banner.png` (ukuran 1280x720) ditaruh satu folder dengan `bot.js`. Apabila file tersebut ada, perintah /start mengirim foto banner dengan teks awal sebagai caption di bawahnya, lengkap dengan tombol Create, Owner, dan Panduan. Apabila file tersebut tidak ada, /start mengirim teks awal seperti biasa.
+
+Catatan: file gambar tidak bisa diunggah ke repo ini melalui Muse, jadi `banner.png` perlu ditambahkan secara manual, misalnya melalui tombol Add file lalu Upload files di halaman repo GitHub, atau cukup ditaruh di folder bot apabila bot dijalankan dari komputer sendiri.
+
 ## Tombol Batalkan
 
 Pembatalan proses hanya menggunakan tombol, tidak menggunakan perintah /cancel.
@@ -47,7 +53,7 @@ Total user adalah jumlah user unik yang pernah berinteraksi dengan bot, dihitung
 
 ## Tombol berubah di tempat
 
-Semua tombol mengubah pesan yang sama di tempat melalui `editMessageText`, tidak membuat pesan baru di bawahnya. Contohnya, tombol Create mengubah pesan menu awal menjadi permintaan email, tombol Panduan mengubah pesan yang sama menjadi isi panduan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
+Semua tombol mengubah pesan yang sama di tempat, tidak membuat pesan baru di bawahnya. Pada pesan teks perubahan dilakukan melalui `editMessageText`, sedangkan pada pesan foto banner perubahan dilakukan melalui `editMessageCaption` sehingga banner tetap tampil di bagian atas. Contohnya, tombol Create mengubah pesan menu awal menjadi permintaan email, tombol Panduan mengubah pesan yang sama menjadi isi panduan, tombol Back mengubahnya kembali menjadi menu awal, dan tombol Batalkan mengubahnya kembali menjadi menu awal sambil menampilkan keterangan bahwa proses dibatalkan.
 
 ## Menu di kiri bawah
 
