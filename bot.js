@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Bot Telegram - Claim Alight Motion Pro 1 Tahun (Node.js)
+ * Alightmotion Creator - Bot Telegram claim Alight Motion Pro 1 tahun (Node.js)
  * Alur Creator:
  *   1. User kirim email
  *   2. Bot kirim magic link via API  POST /api/send-link
@@ -168,7 +168,7 @@ function backMenu() {
 
 function startText() {
   return [
-    '*Bot claim Alight Motion Pro 1 tahun*',
+    '*Alightmotion Creator*',
     '',
     'Information Bot:',
     `Total user: ${users.size}`,

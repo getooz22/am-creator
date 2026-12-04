@@ -1,6 +1,6 @@
-# Bot Telegram claim Alight Motion Pro 1 tahun (Node.js)
+# Alightmotion Creator (Node.js)
 
-Bot claim Alight Motion Pro 1 tahun menggunakan Node.js:
+Bot Telegram claim Alight Motion Pro 1 tahun menggunakan Node.js:
 user mengirim email, magic link masuk ke email, user menempel magic link ke bot, lalu Pro 1 tahun aktif.
 
 Menggunakan REST API: https://am-api-service.vercel.app/docs
